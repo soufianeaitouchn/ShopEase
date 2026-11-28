@@ -1,0 +1,46 @@
+﻿@model ShopEase.Web.Models.Product
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Produits</a></li>
+        <li class="breadcrumb-item">
+            <a asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.Category?.Name</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded shadow-sm w-100" />
+    </div>
+
+    <div class="col-md-6">
+        <span class="badge bg-secondary mb-2">@Model.Category?.Name</span>
+        <h1>@Model.Name</h1>
+
+        <p class="fs-3 fw-bold text-primary">@Model.Price.ToString("0.00") DH</p>
+
+        @if (Model.Stock > 0)
+        {
+            <p class="text-success">✔ En stock (@Model.Stock disponibles)</p>
+        }
+        else
+        {
+            <p class="text-danger">✖ Rupture de stock</p>
+        }
+
+        <h5 class="mt-4">Description</h5>
+        <p>@Model.Description</p>
+
+        <button class="btn btn-primary btn-lg mt-3" disabled>🛒 Ajouter au panier</button>
+
+        <div class="mt-3">
+            <a asp-action="Index" class="btn btn-link px-0">← Retour aux produits</a>
+        </div>
+    </div>
+</div>

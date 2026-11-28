@@ -241,7 +241,7 @@ namespace ShopEase.Web.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("name")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -249,6 +249,26 @@ namespace ShopEase.Web.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Téléphones, casques, accessoires",
+                            Name = "Électronique"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Mode homme et femme",
+                            Name = "Vêtements"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Décoration et cuisine",
+                            Name = "Maison"
+                        });
                 });
 
             modelBuilder.Entity("ShopEase.Web.Models.Order", b =>
@@ -347,6 +367,68 @@ namespace ShopEase.Web.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Products");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoryId = 1,
+                            Description = "Casque sans fil avec réduction de bruit",
+                            ImageUrl = "https://placehold.co/400x300?text=Casque",
+                            Name = "Casque Bluetooth",
+                            Price = 299.99m,
+                            Stock = 25
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoryId = 1,
+                            Description = "Souris ergonomique rechargeable",
+                            ImageUrl = "https://placehold.co/400x300?text=Souris",
+                            Name = "Souris sans fil",
+                            Price = 89.99m,
+                            Stock = 50
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoryId = 2,
+                            Description = "T-shirt 100% coton, plusieurs couleurs",
+                            ImageUrl = "https://placehold.co/400x300?text=T-shirt",
+                            Name = "T-shirt coton",
+                            Price = 79.00m,
+                            Stock = 100
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoryId = 2,
+                            Description = "Veste en jean classique",
+                            ImageUrl = "https://placehold.co/400x300?text=Veste",
+                            Name = "Veste en jean",
+                            Price = 349.00m,
+                            Stock = 15
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoryId = 3,
+                            Description = "Lampe LED avec variateur",
+                            ImageUrl = "https://placehold.co/400x300?text=Lampe",
+                            Name = "Lampe de bureau",
+                            Price = 149.50m,
+                            Stock = 30
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CategoryId = 3,
+                            Description = "Lot de 4 tasses en céramique",
+                            ImageUrl = "https://placehold.co/400x300?text=Tasses",
+                            Name = "Set de tasses",
+                            Price = 120.00m,
+                            Stock = 40
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

@@ -8,7 +8,7 @@ namespace ShopEase.Web.Models
 
         [Required]
         [StringLength(100)]
-        public string name { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
 
         public string? Description { get; set; }
 
