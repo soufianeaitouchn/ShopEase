@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using ShopEase.Web.Models;
 using ShopEase.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ShopEase.Web.Controllers
 {
@@ -122,6 +123,57 @@ namespace ShopEase.Web.Controllers
         {
             await _signInManager.SignOutAsync();
             return RedirectToAction("Index", "Home");
+        }
+
+
+        // ===== PROFIL =====
+
+        // GET: /Account/Profile
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> Profile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            var model = new ProfileViewModel
+            {
+                FullName = user.FullName,
+                Email = user.Email ?? string.Empty,
+                Address = user.Address,
+                City = user.City
+            };
+            return View(model);
+        }
+
+        // POST: /Account/Profile
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Profile(ProfileViewModel model)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                model.Email = user.Email ?? string.Empty;
+                return View(model);
+            }
+
+            user.FullName = model.FullName;
+            user.Address = model.Address;
+            user.City = model.City;
+            await _userManager.UpdateAsync(user);
+
+            TempData["Success"] = "Votre profil a été mis à jour.";
+            return RedirectToAction("Profile");
         }
     }
 }
