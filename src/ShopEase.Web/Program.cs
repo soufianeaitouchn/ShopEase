@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ShopEase.Web.Areas.Admin.Infrastructure;
 using ShopEase.Web.Data;
 using ShopEase.Web.Models;
 
@@ -13,7 +14,14 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddDefaultTokenProviders();
 builder.Services.AddControllersWithViews();
 
+// Back-Office : politique Admin, protection de l'Area Admin, redirections admin.
+// Doit rester APRÈS AddIdentity (voir Areas/Admin/Infrastructure/AdminAreaExtensions.cs).
+builder.Services.AddAdminArea();
+
 var app = builder.Build();
+
+// Back-Office : crée les rôles Admin/Client et le compte administrateur initial.
+await app.SeedAdminAreaAsync();
 
 if (!app.Environment.IsDevelopment())
 {

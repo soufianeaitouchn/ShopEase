@@ -1,0 +1,15 @@
+@* Styles propres au Back-Office. Ils sont placés ici (et non dans wwwroot/css/site.css)
+   pour ne jamais modifier l'apparence du Front-Office. *@
+<style>
+    .admin-body { background: #f4f6f9; }
+    .admin-auth-body { background: linear-gradient(135deg, #1f2937 0%, #111827 100%); }
+    .min-vw-0 { min-width: 0; }
+
+    @@media (min-width: 992px) {
+        .admin-sidebar { width: 240px; min-height: 100vh; position: sticky; top: 0; }
+    }
+    .admin-sidebar .nav-link { color: rgba(255, 255, 255, .75); border-radius: .375rem; }
+    .admin-sidebar .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+    .admin-sidebar .nav-link.active { color: #fff; background: var(--bs-primary); }
+    .admin-sidebar .nav-link.disabled { color: rgba(255, 255, 255, .35); }
+</style>
