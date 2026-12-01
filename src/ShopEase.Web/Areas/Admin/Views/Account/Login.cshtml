@@ -1,0 +1,44 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Connexion administrateur";
+    Layout = "_AdminAuthLayout";
+}
+
+<div class="card shadow border-0">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">Connexion</h1>
+        <p class="text-muted small mb-4">Réservé aux administrateurs de la boutique.</p>
+
+        <form asp-area="Admin" asp-controller="Account" asp-action="Login"
+              asp-route-returnUrl="@ViewBag.ReturnUrl" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+        </form>
+    </div>
+</div>
+
+<p class="text-center mt-3">
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="link-light small">← Retour à la boutique</a>
+</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
