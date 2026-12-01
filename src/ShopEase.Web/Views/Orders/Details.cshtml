@@ -1,0 +1,72 @@
+﻿@model ShopEase.Web.Models.Order
+
+@{
+    ViewData["Title"] = $"Commande #{Model.Id}";
+}
+
+@functions {
+    string StatusBadge(string status) => status switch
+    {
+        "En attente" => "bg-warning text-dark",
+        "Confirmée" => "bg-info text-dark",
+        "Expédiée" => "bg-primary",
+        "Livrée" => "bg-success",
+        "Annulée" => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<a asp-action="Index" class="btn btn-link px-0 mb-3">← Mes commandes</a>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Commande #@Model.Id</h1>
+    <span class="badge fs-6 @StatusBadge(Model.Status)">@Model.Status</span>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <p class="mb-1"><strong>Date :</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+        <p class="mb-1"><strong>Livraison à :</strong> @Model.ShippingAddress</p>
+        <p class="mb-1"><strong>Paiement :</strong> à la livraison</p>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Produit</th>
+                <th>Prix unitaire</th>
+                <th>Quantité</th>
+                <th class="text-end">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>
+                        @if (item.Product != null)
+                        {
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
+                               class="text-decoration-none">@item.Product.Name</a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Produit indisponible</span>
+                        }
+                    </td>
+                    <td>@item.UnitPrice.ToString("0.00") DH</td>
+                    <td>@item.Quantity</td>
+                    <td class="text-end">@((item.UnitPrice * item.Quantity).ToString("0.00")) DH</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end fs-5"><strong>Total</strong></td>
+                <td class="text-end fs-5"><strong class="text-primary">@Model.TotalAmount.ToString("0.00") DH</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
