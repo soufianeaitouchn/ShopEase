@@ -1,0 +1,25 @@
+﻿@model ShopEase.Web.Models.Order
+
+@{
+    ViewData["Title"] = "Commande confirmée";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 text-center">
+        <div class="display-1 mb-3">✅</div>
+        <h1 class="mb-3">Merci pour votre commande !</h1>
+        <p class="lead">Votre commande <strong>n° @Model.Id</strong> a bien été enregistrée.</p>
+
+        <div class="card shadow-sm text-start my-4">
+            <div class="card-body">
+                <p class="mb-2"><strong>Date :</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                <p class="mb-2"><strong>Total :</strong> @Model.TotalAmount.ToString("0.00") DH</p>
+                <p class="mb-2"><strong>Livraison à :</strong> @Model.ShippingAddress</p>
+                <p class="mb-0"><strong>Statut :</strong> <span class="badge bg-warning text-dark">@Model.Status</span></p>
+            </div>
+        </div>
+
+        <a asp-action="Index" class="btn btn-primary me-2">Voir mes commandes</a>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Continuer mes achats</a>
+    </div>
+</div>
