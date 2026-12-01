@@ -78,8 +78,7 @@ else
         </div>
         <div class="col-md-6 text-md-end">
             <p class="fs-4">Total : <strong class="text-primary">@total.ToString("0.00") DH</strong></p>
-            <!-- Le bouton sera activé dans feature/commande -->
-            <button class="btn btn-success btn-lg" disabled>Passer la commande</button>
+            <a asp-controller="Orders" asp-action="Checkout" class="btn btn-success btn-lg">Passer la commande</a>
         </div>
     </div>
 }
