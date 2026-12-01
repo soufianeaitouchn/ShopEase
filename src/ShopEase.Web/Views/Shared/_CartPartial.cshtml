@@ -1,0 +1,19 @@
+﻿@using ShopEase.Web.Helpers
+@using ShopEase.Web.ViewModels
+
+@{
+    var cart = Context.Session.GetObject<List<CartItem>>("Cart");
+    var count = cart?.Sum(i => i.Quantity) ?? 0;
+}
+
+<ul class="navbar-nav me-2">
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-area="" asp-controller="Cart" asp-action="Index">
+            🛒 Panier
+            @if (count > 0)
+            {
+                <span class="badge rounded-pill bg-danger">@count</span>
+            }
+        </a>
+    </li>
+</ul>
