@@ -1,0 +1,176 @@
+@model OrderDetailsViewModel
+@{
+    var o = Model.Order;
+    ViewData["Title"] = $"Commande #{o.Id}";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Commandes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">#@o.Id</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Commande #@o.Id <partial name="_StatusBadge" model="o.Status" /></h1>
+    <span class="text-muted">Passée le @o.OrderDate.ToString("dd/MM/yyyy à HH:mm")</span>
+</div>
+
+@if (!Model.TotalMatches)
+{
+    <div class="alert alert-warning" role="alert">
+        Attention : le total enregistré (@o.TotalAmount.ToString("0.00") DH) ne correspond pas à la somme des lignes
+        (@Model.ItemsTotal.ToString("0.00") DH). Le montant enregistré n'est pas modifié.
+    </div>
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted text-uppercase small">Client</h2>
+                @if (o.User != null)
+                {
+                    <p class="fw-semibold mb-1">@o.User.FullName</p>
+                    <p class="mb-1 text-break"><a href="mailto:@o.User.Email">@o.User.Email</a></p>
+                    @if (!string.IsNullOrWhiteSpace(o.User.PhoneNumber))
+                    {
+                        <p class="mb-0">@o.User.PhoneNumber</p>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Client introuvable.</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted text-uppercase small">Livraison</h2>
+                <p class="mb-0">@o.ShippingAddress</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted text-uppercase small">Montant total</h2>
+                <p class="fs-3 fw-semibold mb-0">@o.TotalAmount.ToString("0.00") DH</p>
+                <p class="small text-muted mb-0">@o.Items.Sum(i => i.Quantity) article(s)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Produits commandés</h2>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Produit</th>
+                        <th scope="col" class="text-center">Quantité</th>
+                        <th scope="col" class="text-end">Prix unitaire</th>
+                        <th scope="col" class="text-end">Sous-total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in o.Items.OrderBy(i => i.Id))
+                    {
+                        <tr>
+                            <td>
+                                @if (item.Product != null)
+                                {
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Product.Name</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Produit #@item.ProductId (indisponible)</span>
+                                }
+                            </td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-end text-nowrap">@item.UnitPrice.ToString("0.00") DH</td>
+                            <td class="text-end text-nowrap">@((item.UnitPrice * item.Quantity).ToString("0.00")) DH</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="fw-semibold">
+                        <td colspan="3" class="text-end">Total</td>
+                        <td class="text-end text-nowrap">@o.TotalAmount.ToString("0.00") DH</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="small text-muted mt-2 mb-0">
+            Les prix unitaires sont ceux enregistrés au moment de la commande ; ils ne changent pas si le prix du produit est modifié.
+        </p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Statut de la commande</h2>
+        @if (Model.NextStatuses.Count == 0)
+        {
+            <p class="text-muted mb-0">
+                Statut final : <partial name="_StatusBadge" model="o.Status" />. Il ne peut plus être modifié.
+            </p>
+        }
+        else
+        {
+            <p class="mb-3">Statut actuel : <partial name="_StatusBadge" model="o.Status" />. Actions possibles :</p>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var next in Model.NextStatuses)
+                {
+                    var danger = next == OrderStatuses.Cancelled;
+                    var modalId = "confirm-" + OrderStatuses.All.ToList().IndexOf(next);
+                    <button type="button" class="btn @(danger ? "btn-outline-danger" : "btn-primary")"
+                            data-bs-toggle="modal" data-bs-target="#@modalId">
+                        @OrderStatuses.ActionLabel(next)
+                    </button>
+
+                    @* Confirmation avant modification (fenêtre Bootstrap, sans boîte de dialogue navigateur). *@
+                    <div class="modal fade" id="@modalId" tabindex="-1" aria-labelledby="@(modalId)-title" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <form asp-action="UpdateStatus" asp-route-id="@o.Id" method="post" class="modal-content">
+                                <input type="hidden" name="NewStatus" value="@next" />
+                                <input type="hidden" name="ExpectedStatus" value="@o.Status" />
+                                <div class="modal-header">
+                                    <h3 class="modal-title h5" id="@(modalId)-title">Confirmer le changement de statut</h3>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="mb-2">
+                                        Commande #@o.Id : <partial name="_StatusBadge" model="o.Status" /> →
+                                        <partial name="_StatusBadge" model="next" />
+                                    </p>
+                                    @if (danger)
+                                    {
+                                        <div class="alert alert-warning mb-0">
+                                            L'annulation est <strong>définitive</strong>. Les @o.Items.Sum(i => i.Quantity) article(s)
+                                            seront remis en stock.
+                                        </div>
+                                    }
+                                    else if (OrderStatuses.IsFinal(next))
+                                    {
+                                        <p class="text-muted small mb-0">Ce statut est final : il ne pourra plus être modifié ensuite.</p>
+                                    }
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fermer</button>
+                                    <button type="submit" class="btn @(danger ? "btn-danger" : "btn-primary")">Confirmer</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link px-0 mt-3">← Retour aux commandes</a>

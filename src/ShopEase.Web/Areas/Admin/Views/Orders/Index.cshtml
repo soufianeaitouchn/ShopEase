@@ -1,0 +1,115 @@
+@model OrderListViewModel
+@{
+    ViewData["Title"] = "Commandes";
+    var total = Model.CountByStatus.Values.Sum();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Commandes</h1>
+</div>
+
+@* Raccourcis par statut (avec le nombre de commandes) : servent aussi de filtre. *@
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Index" asp-route-search="@Model.Search"
+       class="btn btn-sm @(string.IsNullOrEmpty(Model.Status) ? "btn-dark" : "btn-outline-dark")">
+        Toutes <span class="badge text-bg-light ms-1">@total</span>
+    </a>
+    @foreach (var s in OrderStatuses.All)
+    {
+        var count = Model.CountByStatus.TryGetValue(s, out var c) ? c : 0;
+        <a asp-action="Index" asp-route-status="@s" asp-route-search="@Model.Search"
+           class="btn btn-sm @(Model.Status == s ? "btn-dark" : "btn-outline-dark")">
+            @s <span class="badge @OrderStatuses.BadgeClass(s) ms-1">@count</span>
+        </a>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3" role="search">
+    <input type="hidden" name="status" value="@Model.Status" />
+    <div class="col-12 col-sm">
+        <input type="search" name="search" value="@Model.Search" class="form-control"
+               placeholder="N° de commande (ex : 12), nom ou email du client..." aria-label="Rechercher une commande" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+        @if (Model.HasFilter)
+        {
+            <a asp-action="Index" class="btn btn-link">Effacer</a>
+        }
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    @if (Model.TotalCount == 0)
+    {
+        <div class="card-body text-center text-muted py-5">
+            <p class="mb-0">
+                @(Model.HasFilter ? "Aucune commande ne correspond à ces critères." : "Aucune commande pour le moment.")
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">N°</th>
+                        <th scope="col">Client</th>
+                        <th scope="col" class="d-none d-md-table-cell">Date</th>
+                        <th scope="col" class="text-center d-none d-lg-table-cell">Articles</th>
+                        <th scope="col" class="text-end">Total</th>
+                        <th scope="col" class="text-center">Statut</th>
+                        <th scope="col" class="text-end d-none d-sm-table-cell"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model.Orders)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-nowrap"><a asp-action="Details" asp-route-id="@o.Id" class="text-decoration-none">#@o.Id</a></td>
+                            <td>
+                                <div class="fw-semibold">@o.CustomerName</div>
+                                <div class="small text-muted text-break d-none d-sm-block">@o.CustomerEmail</div>
+                                <div class="small text-muted d-md-none">@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</div>
+                            </td>
+                            <td class="d-none d-md-table-cell text-nowrap">@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-center d-none d-lg-table-cell">@o.ItemCount</td>
+                            <td class="text-end text-nowrap">@o.TotalAmount.ToString("0.00") DH</td>
+                            <td class="text-center"><partial name="_StatusBadge" model="o.Status" /></td>
+                            <td class="text-end d-none d-sm-table-cell">
+                                <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-secondary">Détails</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="text-muted small">@Model.TotalCount commande(s) · page @Model.Page / @Model.TotalPages</span>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Pagination des commandes">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)"
+                               asp-route-search="@Model.Search" asp-route-status="@Model.Status">Précédent</a>
+                        </li>
+                        @for (var i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.Page ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-page="@i"
+                                   asp-route-search="@Model.Search" asp-route-status="@Model.Status">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)"
+                               asp-route-search="@Model.Search" asp-route-status="@Model.Status">Suivant</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+</div>
