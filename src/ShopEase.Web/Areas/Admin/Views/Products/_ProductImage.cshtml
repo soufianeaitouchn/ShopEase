@@ -1,0 +1,16 @@
+@model ProductImageViewModel
+@* Vignette réutilisée par la liste, les détails et la suppression.
+   Même mécanisme que le Front-Office (img src = Product.ImageUrl), avec en plus
+   une image de remplacement si l'URL est vide ou si le chargement échoue (onerror). *@
+<div class="product-thumb product-thumb-@Model.Size">
+    @if (string.IsNullOrWhiteSpace(Model.Url))
+    {
+        <span class="product-thumb-empty">Aucune image</span>
+    }
+    else
+    {
+        <img src="@Model.Url" alt="@Model.Alt" loading="lazy"
+             onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+        <span class="product-thumb-empty" hidden>Image introuvable</span>
+    }
+</div>

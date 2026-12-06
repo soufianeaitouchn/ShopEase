@@ -1,0 +1,59 @@
+@model ProductDetailsViewModel
+@{
+    var p = Model.Product;
+    ViewData["Title"] = "Supprimer un produit";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Produits</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Supprimer</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-12 col-xl-8">
+        <div class="card border-0 shadow-sm @(Model.CanDelete ? "border-start border-danger border-4" : "")">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Supprimer « @p.Name » ?</h1>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-5 col-sm-4">
+                        <partial name="_ProductImage" model='new ProductImageViewModel(p.ImageUrl, p.Name, "lg")' />
+                    </div>
+                    <div class="col-7 col-sm-8">
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-4">Catégorie</dt><dd class="col-sm-8">@p.Category?.Name</dd>
+                            <dt class="col-sm-4">Prix</dt><dd class="col-sm-8">@p.Price.ToString("0.00") DH</dd>
+                            <dt class="col-sm-4">Stock</dt><dd class="col-sm-8">@p.Stock</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                @if (Model.CanDelete)
+                {
+                    <div class="alert alert-warning" role="alert">
+                        Cette action est <strong>définitive</strong>. Le produit disparaîtra du catalogue.
+                    </div>
+                    <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Suppression impossible :</strong> ce produit figure dans @Model.OrderCount commande(s).
+                        Le supprimer effacerait l'historique des commandes.
+                        Pour le retirer de la vente, <a asp-action="Edit" asp-route-id="@p.Id" class="alert-link">mettez son stock à 0</a>.
+                    </div>
+                    <div class="d-flex gap-2">
+                        @* Bouton désactivé côté interface ; le serveur refuse aussi la suppression. *@
+                        <button type="button" class="btn btn-danger" disabled aria-disabled="true">Supprimer</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Retour à la liste</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

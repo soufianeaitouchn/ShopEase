@@ -1,0 +1,62 @@
+@model ProductFormViewModel
+@using System.Globalization
+@* Formulaire partagé par Create et Edit. Le <form> (action + anti-CSRF) est dans la vue parente. *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label> <span class="text-danger">*</span>
+            <input asp-for="Name" class="form-control" maxlength="150" autofocus />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CategoryId" class="form-label"></label> <span class="text-danger">*</span>
+            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                <option value="">-- Choisir une catégorie --</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="Price" class="form-label"></label> <span class="text-danger">*</span>
+                @* type="number" : le navigateur envoie toujours un point ("149.5") ;
+                   le FlexibleDecimalModelBinder accepte aussi la virgule. *@
+                <input asp-for="Price" type="number" step="0.01" min="0.01" max="1000000" class="form-control"
+                       value="@(Model.Price?.ToString("0.##", CultureInfo.InvariantCulture))" />
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Stock" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="Stock" type="number" step="1" min="0" max="100000" class="form-control" />
+                <span asp-validation-for="Stock" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="5" maxlength="2000"></textarea>
+            <div class="form-text">Facultatif, 2000 caractères maximum.</div>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="mb-2">
+            <label asp-for="ImageUrl" class="form-label"></label> <span class="text-danger">*</span>
+            <input asp-for="ImageUrl" class="form-control" maxlength="500" placeholder="https://..." />
+            <div class="form-text">Adresse web (http/https) ou chemin local commençant par « / ».</div>
+            <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+        </div>
+
+        @* Aperçu dynamique : mis à jour par le script ci-dessous pendant la saisie. *@
+        <div class="small text-muted mb-1">Aperçu</div>
+        <div class="product-thumb product-thumb-lg" id="imagePreview">
+            <img id="imagePreviewImg" alt="Aperçu de l'image du produit" hidden />
+            <span id="imagePreviewEmpty" class="product-thumb-empty">Aucune image</span>
+        </div>
+    </div>
+</div>

@@ -12,4 +12,15 @@
     .admin-sidebar .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .08); }
     .admin-sidebar .nav-link.active { color: #fff; background: var(--bs-primary); }
     .admin-sidebar .nav-link.disabled { color: rgba(255, 255, 255, .35); }
+
+    /* Vignettes produits : l'image est centrée dans un cadre ; si l'URL est vide ou
+       ne se charge pas, un texte de remplacement s'affiche à la place. */
+    .product-thumb { display: flex; align-items: center; justify-content: center; overflow: hidden;
+                     background: #eef1f5; border: 1px solid #dee2e6; border-radius: .375rem; flex-shrink: 0; }
+    .product-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .product-thumb-sm { width: 56px; height: 56px; }
+    .product-thumb-lg { width: 100%; aspect-ratio: 4 / 3; }
+    .product-thumb-empty { color: #6c757d; font-size: .75rem; text-align: center; padding: .25rem; line-height: 1.2; }
+    .product-thumb-sm .product-thumb-empty { font-size: .6rem; overflow-wrap: anywhere; }
+    .product-thumb-lg .product-thumb-empty { font-size: 1rem; }
 </style>
