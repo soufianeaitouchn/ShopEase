@@ -1,0 +1,38 @@
+@* Aperçu dynamique de l'image (Create / Edit). Script propre au Back-Office. *@
+<script>
+    (function () {
+        const input = document.getElementById('ImageUrl');
+        const img = document.getElementById('imagePreviewImg');
+        const empty = document.getElementById('imagePreviewEmpty');
+        if (!input || !img || !empty) return;
+
+        function showPlaceholder(text) {
+            img.hidden = true;
+            img.removeAttribute('src');
+            empty.textContent = text;
+            empty.hidden = false;
+        }
+
+        // Mêmes règles que la validation serveur : http(s)://... ou /chemin-local
+        function isAllowed(url) {
+            return /^https?:\/\/[^\s]+$/i.test(url) || /^\/(?!\/)[^\s]*$/.test(url);
+        }
+
+        function refresh() {
+            const url = input.value.trim();
+            if (!url) { showPlaceholder('Aucune image'); return; }
+            if (!isAllowed(url)) { showPlaceholder('URL non valide'); return; }
+            empty.textContent = 'Chargement...';
+            empty.hidden = false;
+            img.hidden = true;
+            img.src = url;
+        }
+
+        img.addEventListener('load', function () { img.hidden = false; empty.hidden = true; });
+        img.addEventListener('error', function () { if (input.value.trim()) showPlaceholder('Image introuvable'); });
+
+        let timer;
+        input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(refresh, 400); });
+        refresh(); // affiche l'image actuelle à l'ouverture du formulaire Edit
+    })();
+</script>

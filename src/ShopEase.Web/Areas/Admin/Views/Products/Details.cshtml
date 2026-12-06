@@ -1,0 +1,58 @@
+@model ProductDetailsViewModel
+@{
+    var p = Model.Product;
+    ViewData["Title"] = "Détails du produit";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Produits</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@p.Name</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@p.Name</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-area="" asp-controller="Products" asp-action="Details" asp-route-id="@p.Id" target="_blank"
+           class="btn btn-outline-secondary">↗ Voir sur la boutique</a>
+        <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-outline-primary">Modifier</a>
+        <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-outline-danger">Supprimer</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-md-5 col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <partial name="_ProductImage" model='new ProductImageViewModel(p.ImageUrl, p.Name, "lg")' />
+                @if (!string.IsNullOrWhiteSpace(p.ImageUrl))
+                {
+                    <div class="small text-muted text-break mt-2">@p.ImageUrl</div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-7 col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Catégorie</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Categories" asp-action="Details" asp-route-id="@p.CategoryId">@p.Category?.Name</a>
+                    </dd>
+                    <dt class="col-sm-4">Prix</dt>
+                    <dd class="col-sm-8 fs-5 fw-semibold">@p.Price.ToString("0.00") DH</dd>
+                    <dt class="col-sm-4">Stock</dt>
+                    <dd class="col-sm-8"><partial name="_StockBadge" model="p.Stock" /></dd>
+                    <dt class="col-sm-4">Commandes</dt>
+                    <dd class="col-sm-8">Présent dans @Model.OrderCount commande(s)</dd>
+                    <dt class="col-sm-4">Description</dt>
+                    <dd class="col-sm-8" style="white-space: pre-line;">@(string.IsNullOrWhiteSpace(p.Description) ? "Aucune description." : p.Description)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link px-0 mt-3">← Retour aux produits</a>
