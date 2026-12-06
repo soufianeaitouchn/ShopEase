@@ -1,0 +1,33 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "Modifier une catégorie";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Catégories</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Modifier</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-12 col-lg-8 col-xl-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">Modifier la catégorie</h1>
+                @* L'Id est porté par l'URL (/Admin/Categories/Edit/5), pas par un champ caché. *@
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                    <partial name="_CategoryForm" model="Model" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

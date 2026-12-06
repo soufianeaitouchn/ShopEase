@@ -33,7 +33,9 @@
                         <a class="@NavClass("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">📊 Tableau de bord</a>
                     </li>
                     @* Les entrées suivantes seront activées par leurs branches respectives. *@
-                    <li class="nav-item"><span class="nav-link disabled">🗂️ Catégories</span></li>
+                    <li class="nav-item">
+                        <a class="@NavClass("Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index">🗂️ Catégories</a>
+                    </li>
                     <li class="nav-item"><span class="nav-link disabled">📦 Produits</span></li>
                     <li class="nav-item"><span class="nav-link disabled">🧾 Commandes</span></li>
                 </ul>
