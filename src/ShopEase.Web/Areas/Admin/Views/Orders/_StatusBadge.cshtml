@@ -1,0 +1,3 @@
+@model string
+@* Badge de statut : mêmes couleurs que la page "Mes commandes" du Front-Office. *@
+<span class="badge @OrderStatuses.BadgeClass(Model)">@Model</span>
