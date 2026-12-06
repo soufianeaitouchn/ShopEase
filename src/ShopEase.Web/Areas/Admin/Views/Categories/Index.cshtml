@@ -1,0 +1,78 @@
+@model IEnumerable<CategoryListItemViewModel>
+@{
+    ViewData["Title"] = "Catégories";
+    string? search = ViewBag.Search;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Catégories</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Ajouter une catégorie</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3" role="search">
+    <div class="col-12 col-sm">
+        <input type="search" name="search" value="@search" class="form-control" placeholder="Rechercher une catégorie..." aria-label="Rechercher une catégorie" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <a asp-action="Index" class="btn btn-link">Effacer</a>
+        }
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    @if (!Model.Any())
+    {
+        <div class="card-body text-center text-muted py-5">
+            @if (string.IsNullOrWhiteSpace(search))
+            {
+                <p class="mb-3">Aucune catégorie pour le moment.</p>
+                <a asp-action="Create" class="btn btn-primary">Créer la première catégorie</a>
+            }
+            else
+            {
+                <p class="mb-0">Aucune catégorie ne correspond à « @search ».</p>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Nom</th>
+                        <th scope="col" class="d-none d-md-table-cell">Description</th>
+                        <th scope="col" class="text-center">Produits</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@category.Name</td>
+                            <td class="d-none d-md-table-cell text-muted text-truncate" style="max-width: 360px;">
+                                @(string.IsNullOrWhiteSpace(category.Description) ? "—" : category.Description)
+                            </td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill @(category.ProductCount > 0 ? "text-bg-primary" : "text-bg-secondary")">@category.ProductCount</span>
+                            </td>
+                            <td>
+                                @* Les boutons passent à la ligne sur mobile au lieu de déborder. *@
+                                <div class="d-flex flex-wrap justify-content-end gap-1">
+                                    <a asp-action="Details" asp-route-id="@category.Id" class="btn btn-sm btn-outline-secondary">Détails</a>
+                                    <a asp-action="Edit" asp-route-id="@category.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                    <a asp-action="Delete" asp-route-id="@category.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white text-muted small">@Model.Count() catégorie(s)</div>
+    }
+</div>

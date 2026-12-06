@@ -1,0 +1,40 @@
+@model IEnumerable<Product>
+@* Liste (lecture seule) des produits d'une catégorie, utilisée par Details et Delete. *@
+
+@if (!Model.Any())
+{
+    <p class="text-muted mb-0">Aucun produit dans cette catégorie.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Produit</th>
+                    <th scope="col" class="text-end">Prix</th>
+                    <th scope="col" class="text-end">Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model)
+                {
+                    <tr>
+                        <td>@product.Name</td>
+                        <td class="text-end text-nowrap">@product.Price.ToString("0.00") DH</td>
+                        <td class="text-end">
+                            @if (product.Stock > 0)
+                            {
+                                @product.Stock
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-danger">Rupture</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

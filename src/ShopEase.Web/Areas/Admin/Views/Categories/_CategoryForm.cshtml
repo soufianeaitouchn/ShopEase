@@ -1,0 +1,17 @@
+@model CategoryFormViewModel
+@* Formulaire partagé par Create et Edit. Le <form> (action + anti-CSRF) est dans la vue parente. *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label> <span class="text-danger">*</span>
+    <input asp-for="Name" class="form-control" maxlength="100" autofocus />
+    <span asp-validation-for="Name" class="text-danger small"></span>
+</div>
+
+<div class="mb-4">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="4" maxlength="500"></textarea>
+    <div class="form-text">Facultatif, 500 caractères maximum.</div>
+    <span asp-validation-for="Description" class="text-danger small"></span>
+</div>

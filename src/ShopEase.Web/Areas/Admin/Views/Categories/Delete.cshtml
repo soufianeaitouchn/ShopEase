@@ -1,0 +1,57 @@
+@model Category
+@{
+    ViewData["Title"] = "Supprimer une catégorie";
+    var productCount = Model.Products.Count;
+    var canDelete = productCount == 0;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Catégories</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Supprimer</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-12 col-lg-8 col-xl-6">
+        <div class="card border-0 shadow-sm @(canDelete ? "border-start border-danger border-4" : "")">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Supprimer « @Model.Name » ?</h1>
+
+                @if (canDelete)
+                {
+                    <div class="alert alert-warning" role="alert">
+                        Cette action est <strong>définitive</strong>. La catégorie ne contient aucun produit.
+                    </div>
+
+                    <dl class="row mb-4">
+                        <dt class="col-sm-4">Nom</dt>
+                        <dd class="col-sm-8">@Model.Name</dd>
+                        <dt class="col-sm-4">Description</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)</dd>
+                    </dl>
+
+                    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Suppression impossible :</strong> @productCount produit(s) sont rattaché(s) à cette catégorie.
+                        Supprimer la catégorie supprimerait aussi ces produits. Déplacez-les ou supprimez-les d'abord.
+                    </div>
+
+                    <partial name="_ProductsTable" model="Model.Products" />
+
+                    <div class="d-flex gap-2 mt-4">
+                        @* Bouton désactivé côté interface ; le serveur refuse aussi la suppression. *@
+                        <button type="button" class="btn btn-danger" disabled aria-disabled="true">Supprimer</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Retour à la liste</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
