@@ -53,6 +53,17 @@ namespace ShopEase.Web.Areas.Admin.Infrastructure
             _ => "bg-secondary"
         };
 
+        /// <summary>Couleur du statut dans les graphiques (mêmes teintes que les badges Bootstrap).</summary>
+        public static string ChartColor(string? status) => status switch
+        {
+            Pending => "#ffc107",
+            Confirmed => "#0dcaf0",
+            Shipped => "#0d6efd",
+            Delivered => "#198754",
+            Cancelled => "#dc3545",
+            _ => "#6c757d"
+        };
+
         /// <summary>Libellé du bouton d'action vers un statut.</summary>
         public static string ActionLabel(string status) => status switch
         {

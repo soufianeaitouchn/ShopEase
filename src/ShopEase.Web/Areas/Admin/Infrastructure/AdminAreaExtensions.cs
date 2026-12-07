@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
+using ShopEase.Web.Areas.Admin.Services;
 
 namespace ShopEase.Web.Areas.Admin.Infrastructure
 {
@@ -49,6 +50,9 @@ namespace ShopEase.Web.Areas.Admin.Infrastructure
                         ? RedirectTo(context, AdminAccessDeniedPath, withReturnUrl: false)
                         : defaultRedirectToAccessDenied(context);
             });
+
+            // 4. Calcul des statistiques du tableau de bord (un par requête HTTP, comme le DbContext).
+            services.AddScoped<DashboardService>();
 
             return services;
         }
